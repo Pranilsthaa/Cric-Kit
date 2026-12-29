@@ -45,11 +45,11 @@ function Player({ player }: { player: (typeof players)[number] }) {
   );
 }
 
-export function SquadPreview() {
+export function SquadPreview({ wide = false }: { wide?: boolean }) {
   const reducedMotion = useReducedMotion();
   return (
     <View
-      style={styles.ground}
+      style={[styles.ground, wide && styles.wideGround]}
       accessible
       accessibilityLabel="Illustration of a sample five-player fantasy squad with Blaze as captain."
     >
@@ -103,6 +103,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 6,
     borderColor: colors.border,
     backgroundColor: colors.pitch,
+  },
+  wideGround: {
+    borderRadius: 36,
+    borderBottomLeftRadius: 36,
+    borderBottomRightRadius: 36,
   },
   stripes: { ...StyleSheet.absoluteFill, flexDirection: "row" },
   stripe: { flex: 1, backgroundColor: colors.pitch },

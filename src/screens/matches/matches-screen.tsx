@@ -17,6 +17,7 @@ import { usePullRefresh } from "@/screens/fantasy/use-pull-refresh";
 import { CricketKit, kitColor } from "@/screens/fantasy/cricket-artwork";
 import { ChevronRight, MapPin } from "lucide-react-native";
 import {
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -92,14 +93,17 @@ function TournamentSchedule({ tournamentId }: { tournamentId: string }) {
         <Text accessibilityRole="header" style={styles.day}>
           {day}
         </Text>
-        {fixtures.map((match) => (
-          <MatchCard
-            key={match.id}
-            match={match}
-            tournamentId={tournamentId}
-            time={timeFormat.format(new Date(match.date))}
-          />
-        ))}
+        <View style={styles.fixtures}>
+          {fixtures.map((match) => (
+            <View key={match.id} style={styles.fixture}>
+              <MatchCard
+                match={match}
+                tournamentId={tournamentId}
+                time={timeFormat.format(new Date(match.date))}
+              />
+            </View>
+          ))}
+        </View>
       </View>
     ));
   }, [pages, tournamentId]);
@@ -299,6 +303,13 @@ const styles = StyleSheet.create({
   chipLabel: { fontFamily: fonts.label, fontSize: 15, color: colors.text },
   ink: { color: colors.ink },
   list: { gap: 12 },
+  fixtures: {
+    gap: 12,
+    ...Platform.select({ web: { flexDirection: "row", flexWrap: "wrap" } }),
+  },
+  fixture: {
+    ...Platform.select({ web: { flexBasis: 330, flexGrow: 1, flexShrink: 1, minWidth: 0 } }),
+  },
   day: {
     fontFamily: fonts.label,
     fontSize: 16,

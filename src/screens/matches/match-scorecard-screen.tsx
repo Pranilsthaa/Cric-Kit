@@ -1,6 +1,7 @@
 import { useIsFocused, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
+  Platform,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -101,7 +102,14 @@ function Scorecard({
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  content: { padding: space.md, paddingBottom: space.xxl, gap: space.md },
+  content: {
+    padding: space.md,
+    paddingBottom: space.xxl,
+    gap: space.md,
+    ...Platform.select({
+      web: { width: "100%", maxWidth: 820, alignSelf: "center" },
+    }),
+  },
   matchHeader: { gap: space.xs, paddingHorizontal: space.xs },
   matchTitle: { color: colors.text, fontFamily: fonts.label, fontSize: 17 },
   matchStatus: { color: colors.accent, fontFamily: fonts.label, fontSize: 13 },

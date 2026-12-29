@@ -21,6 +21,7 @@ import {
   type Ref,
 } from "react";
 import {
+  Platform,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -310,7 +311,8 @@ function LeagueTabsLayout({
   onSelectLeague: (id: string) => void;
 }) {
   const { top } = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const compactTabs = Platform.OS === "web" && width / fontScale < 390;
   const wide = width >= 860;
 
   const {
@@ -428,6 +430,7 @@ function LeagueTabsLayout({
             lazy: true,
             animation: "none",
             sceneStyle: { backgroundColor: theme.colors.background },
+            tabBarShowLabel: !compactTabs,
             tabBarActiveTintColor: theme.colors.accent,
             tabBarInactiveTintColor: theme.colors.textMuted,
             tabBarStyle: {
