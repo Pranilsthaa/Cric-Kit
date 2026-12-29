@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Keyboard,
+  Platform,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -26,6 +27,7 @@ import { useAuth } from "@/providers/auth-provider";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthField } from "./auth-field";
 import { SquadPreview } from "./squad-preview";
+import { InstallApp } from "./install-app";
 
 type Mode = "login" | "signup";
 const noticeEntrance = FadeIn.duration(160);
@@ -67,7 +69,7 @@ export function LoginScreen() {
     return () => clearTimeout(timer);
   }, [cooldown, retryUntil]);
   const reducedMotion = useReducedMotion();
-  const { bottom } = useSafeAreaInsets();
+  const { bottom, top } = useSafeAreaInsets();
 
   function changeMode(nextMode: Mode) {
     if (nextMode === mode || busy || requestInFlight.current) return;
@@ -147,7 +149,7 @@ export function LoginScreen() {
   }
 
   return (
-    <View style={[styles.safeArea, { marginBottom: bottom }]}>
+    <View style={[styles.safeArea, { marginBottom: bottom, paddingTop: Platform.OS === "web" ? top : 0 }]}>
       <StatusBar hidden />
       <KeyboardAwareScrollView
         style={styles.keyboard}
@@ -324,7 +326,7 @@ export function LoginScreen() {
                 </Animated.View>
               ) : null}
             </View>
-
+            <InstallApp />
           </View>
         </View>
       </KeyboardAwareScrollView>

@@ -128,3 +128,25 @@ Use `publicApiClient` for deliberately anonymous endpoints. Login, registration,
 Only HTTP 401 triggers reactive refresh. Network errors, timeouts, 403, 429, and server errors do not replay the original request. Invalid/expired refresh credentials clear the session. Transient refresh failures preserve it for a later explicit attempt. A canceled waiter stops immediately without canceling refresh needed by other callers. Logout/account changes invalidate old requests and prevent replay under the new account, including stale successful responses. Stream bodies are not automatically replayed. Automatic POST retries assume the backend rejects unauthorized requests before applying side effects.
 
 The backend rotates refresh credentials without a documented recovery/grace endpoint. If the server consumes a credential but its refresh response is lost in transit, a later refresh can be rejected and require sign-in again. The client cannot recover that lost credential on its own.
+
+## Installable web app
+
+Set EXPO_PUBLIC_API_URL to the HTTPS API base including /api before building.
+Run `bun run build:web` and then `bunx expo serve --port 8181` for a local
+production check. Deploy both parts of the Expo server export at the origin
+root over HTTPS. Serve files in dist/client before the route handler. Allow
+revalidation of /sw.js, /install.js, the manifest and HTML on each request.
+The build generates a release-specific worker from the exported bundles.
+Metro development sessions deliberately skip registration.
+
+On iPhone or iPad, open the deployed URL in Safari, choose Share → Add to
+Home Screen, enable Open as Web App if offered, and tap Add. Launch from the
+icon and check portrait and landscape, the status bar, keyboard and bottom
+inset. Standalone storage may require a separate sign-in.
+
+After the first successful install, test with networking disabled. The public
+entry shell should reload at / and deep links should show the reconnect page.
+Restore connectivity and tap Try again. Live data and authentication require
+network access. The worker caches only public build assets and the anonymous
+root document, never API responses. Keep the server root anonymous. Updates
+wait for existing windows to close so a scoring session is not interrupted.
