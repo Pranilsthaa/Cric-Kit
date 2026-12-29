@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   filters: { flexDirection: "row", gap: 8, paddingBottom: 4 },
   chip: {
     minHeight: 44,
-    paddingHorizontal: 15,
+    paddingHorizontal: Platform.OS === "web" ? 10 : 15,
     borderRadius: 14,
     backgroundColor: "#213F2E",
     justifyContent: "center",
