@@ -1,5 +1,6 @@
 import { theme } from "@/constants/theme";
 import {
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -86,7 +87,14 @@ export function LeagueChips({
 }
 export const dashboardStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: theme.colors.background },
-  scroll: { paddingHorizontal: 18, paddingBottom: 28, paddingTop: 6 },
+  scroll: {
+    paddingHorizontal: 18,
+    paddingBottom: 28,
+    paddingTop: 6,
+    ...Platform.select({
+      web: { width: "100%", maxWidth: 820, alignSelf: "center" },
+    }),
+  },
   body: {
     fontFamily: theme.fonts.body,
     fontSize: 14,
