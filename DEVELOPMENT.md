@@ -139,10 +139,22 @@ revalidation of /sw.js, /install.js, the manifest and HTML on each request.
 The build generates a release-specific worker from the exported bundles.
 Metro development sessions deliberately skip registration.
 
+On supported browsers, tap Install Dream-Team on the login screen or in
+My account. The browser asks for confirmation. The button uses a deferred
+`beforeinstallprompt` event or `navigator.install()` when available.
+The launcher artwork comes from Android's `mipmap-xxxhdpi/ic_launcher.png`.
+Keep the icons in `public/icons`, the manifest, the Apple touch icon,
+the offline page and the service worker in sync when changing it.
+
 On iPhone or iPad, open the deployed URL in Safari, choose Share → Add to
 Home Screen, enable Open as Web App if offered, and tap Add. Launch from the
 icon and check portrait and landscape, the status bar, keyboard and bottom
 inset. Standalone storage may require a separate sign-in.
+
+To check touch scrolling, open Transfers, select a player and tap Select
+replacement. With a long roster, the first upward swipe should scroll the
+players. Scroll to the end, select a player and reopen the sheet. The
+search field should be visible again.
 
 After the first successful install, test with networking disabled. The public
 entry shell should reload at / and deep links should show the reconnect page.

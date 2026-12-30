@@ -6,7 +6,7 @@ import {
   type ComponentRef,
   type ReactNode,
 } from "react";
-import { ScrollView, StyleSheet, Text } from "react-native";
+import { Platform, ScrollView, StyleSheet, Text } from "react-native";
 
 import { theme } from "@/constants/theme";
 import { ActionButton } from "./action-button";
@@ -54,7 +54,9 @@ export function BottomSheet({
   return (
     <TrueSheet
       ref={sheet}
-      detents={["auto", 1]}
+      // TrueSheet web locks touch scrolling below the last detent, even
+      // when "auto" already fills the viewport and can't expand further.
+      detents={Platform.OS === "web" ? ["auto"] : ["auto", 1]}
       scrollableRef={scroll}
       backgroundColor={theme.colors.background}
       backgroundStyle={{ backgroundColor: theme.colors.background }}

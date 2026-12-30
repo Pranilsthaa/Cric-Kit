@@ -3,7 +3,7 @@ const prefix = "dream-team-web-";
 const cacheName = prefix + (self.releaseId || "base-v1");
 const assets = new Set([
   "/offline.html", "/manifest.webmanifest", "/install.js",
-  "/icons/180.png", "/icons/192.png", "/icons/512.png", "/icons/maskable.png",
+  "/icons/launcher-180.png", "/icons/launcher-192.png", "/icons/launcher-512.png",
   ...(self.expoAssets || []),
 ]);
 

@@ -13,6 +13,7 @@ import { useLinkGoogleMutation, useLogoutMutation, useProfileQuery } from "@/fea
 import { CheckForUpdates } from "@/features/updates/app-updates";
 import { toast } from "@/lib/sonner";
 import { useAuth } from "@/providers/auth-provider";
+import { InstallApp } from "./install-app";
 
 export function AccountScreen() {
   const { session } = useAuth();
@@ -113,6 +114,7 @@ export function AccountScreen() {
             </ActionButton>
           )
         )}
+        <InstallApp />
         <CheckForUpdates />
         <ActionButton
           variant="secondary"

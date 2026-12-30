@@ -16,7 +16,7 @@ export default function Document({ children }: PropsWithChildren) {
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Dream-Team" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/icons/180.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icons/launcher-180.png" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <ScrollViewStyleReset />
         <style>{`

@@ -10,3 +10,8 @@ window.addEventListener("beforeinstallprompt", (event) => {
   window.dreamTeamInstall = event;
   window.dispatchEvent(new Event("installavailable"));
 });
+
+window.addEventListener("appinstalled", () => {
+  delete window.dreamTeamInstall;
+  window.dreamTeamInstalled = true;
+});
