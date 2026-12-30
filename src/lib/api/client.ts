@@ -15,6 +15,10 @@ const privateIPv4 = /^(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+$/
 
 function configuredBaseUrl(): string | undefined {
   const url = process.env.EXPO_PUBLIC_API_URL?.trim();
+  // Vercel proxies /api on the current domain. Bearer requests validate absolute URLs.
+  if (Platform.OS === "web" && url === "/api") {
+    return typeof window === "undefined" ? undefined : new URL(url, window.location.origin).href;
+  }
   if (typeof __DEV__ === "undefined" || !__DEV__) return url || undefined;
   if (Platform.OS !== "web") return url || "http://10.0.2.2:3001/api";
 

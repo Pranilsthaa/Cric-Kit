@@ -135,7 +135,31 @@ The backend rotates refresh credentials without a documented recovery/grace endp
 
 ## Installable web app
 
-Set EXPO_PUBLIC_API_URL to the same-site HTTPS API base including /api before building.
+### Vercel
+
+Import the repository root in [Vercel](https://vercel.com/new). Choose
+**Other** for the framework and Node.js 24.x. Select a production branch
+containing [vercel.json](vercel.json) and leave the build settings at their
+repository defaults. No API URL needs to be entered in the Vercel dashboard.
+
+The build sets `EXPO_PUBLIC_API_URL=/api` so the browser uses the current
+deployment's origin. Vercel forwards `/api/*` to
+`https://fantasy-backend-delta.vercel.app/api/*`. Change the first rewrite
+in `vercel.json` if the upstream changes. Previews also use this backend.
+Static files come from `dist/client`, and [api/index.js](api/index.js)
+serves Expo pages from `dist/server` for direct navigation and reloads.
+
+After deployment, copy the stable production origin from **Settings → Domains**
+and add it to the [backend origin allowlist](docs/web-session-backend.md).
+Include `https://` and omit the trailing slash and `/api`. Allow preview
+origins individually only if they need sign-in. Check that `/manifest.webmanifest`
+and `/sw.js` serve the manifest and worker, then sign in and reload `/home`.
+The browser's refresh request should stay on the PWA domain.
+
+### Local production check
+
+Set EXPO_PUBLIC_API_URL to the full API base including /api before building.
+Expo's local server does not apply Vercel rewrites.
 Run `bun run build:web` and then `bunx expo serve --port 8181` for a local
 production check. Deploy both parts of the Expo server export at the origin
 root over HTTPS. Serve files in dist/client before the route handler. Allow
