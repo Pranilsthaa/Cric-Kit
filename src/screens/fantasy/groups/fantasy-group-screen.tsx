@@ -17,6 +17,7 @@ import {
 import { ActionButton } from "@/components/action-button";
 import { BottomSheet } from "@/components/bottom-sheet";
 import { DateTimeField } from "@/components/date-time-field";
+import brand from "@/constants/brand.json";
 import { theme } from "@/constants/theme";
 import { isForbidden } from "@/features/fantasy/format";
 import {
@@ -373,7 +374,10 @@ function ShareInvite({ token }: { token: string }) {
     try {
       if (await setStringAsync(link)) {
         setStatus(undefined);
-        toast.success("Invite link copied.", { toasterId: "invite", id: "invite-copied" });
+        toast.success("Invite link copied.", {
+          toasterId: "invite",
+          id: "invite-copied",
+        });
         return;
       }
     } catch {
@@ -384,10 +388,11 @@ function ShareInvite({ token }: { token: string }) {
   async function share() {
     try {
       setStatus(undefined);
+      const message = `Join my ${brand.name} fantasy group.`;
       await Share.share(
         Platform.OS === "ios"
-          ? { message: "Join my Dream-Team fantasy group.", url: link }
-          : { message: `Join my Dream-Team fantasy group. ${link}` },
+          ? { message, url: link }
+          : { message: `${message} ${link}` },
       );
     } catch {
       setStatus("Couldn’t open the share menu. You can copy the link instead.");

@@ -1,5 +1,10 @@
-import { ScrollViewStyleReset, useServerDocumentContext } from "expo-router/html";
+import {
+  ScrollViewStyleReset,
+  useServerDocumentContext,
+} from "expo-router/html";
 import type { PropsWithChildren } from "react";
+
+import brand from "@/constants/brand.json";
 
 export default function Document({ children }: PropsWithChildren) {
   const { htmlAttributes, bodyAttributes, headNodes, bodyNodes } =
@@ -9,14 +14,24 @@ export default function Document({ children }: PropsWithChildren) {
     <html lang="en" {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-        <title>Dream-Team Cricket</title>
+        <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover"
+        />
+        <title>{brand.name}</title>
         <meta name="theme-color" content="#14291E" />
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-title" content="Dream-Team" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/icons/launcher-180.png" />
+        <meta name="apple-mobile-web-app-title" content={brand.name} />
+        <meta
+          name="apple-mobile-web-app-status-bar-style"
+          content="black-translucent"
+        />
+        <link
+          rel="apple-touch-icon"
+          sizes="180x180"
+          href="/icons/launcher-180.png"
+        />
         <link rel="manifest" href="/manifest.webmanifest" />
         <ScrollViewStyleReset />
         <style>{`

@@ -1,11 +1,9 @@
 import { ActionButton } from "@/components/action-button";
-import { useLeagues } from "@/features/leagues/hooks";
+import brand from "@/constants/brand.json";
 import { usePendingFantasyInvite } from "@/features/fantasy/pending-invite";
+import { useLeagues } from "@/features/leagues/hooks";
 import { QueryState } from "@/screens/shared/query-state";
-import {
-  SectionHeading,
-  dashboardStyles as shared,
-} from "@/screens/shared/ui";
+import { SectionHeading, dashboardStyles as shared } from "@/screens/shared/ui";
 import { Redirect, router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -21,7 +19,7 @@ export function WorkspaceScreen() {
   }
   return (
     <SafeAreaView style={[shared.screen, shared.scroll]}>
-      <SectionHeading>Opening Dream-Team</SectionHeading>
+      <SectionHeading>{`Opening ${brand.name}`}</SectionHeading>
       <QueryState
         loading={leagues.isFetching}
         empty="Waiting for a connection."

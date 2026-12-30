@@ -1,6 +1,6 @@
 # Android player list performance
 
-Measured on 16 December 2026 with the live tournament data in Dream Team 1.0.4, starting at commit `e11860a`. The emulator ran Android 15 (API 35), ARM64, 1280 × 2856 at 60 Hz. Results apply to this setup. Physical devices and different datasets may behave differently.
+Measured on 16 December 2026 with the live tournament data in app version 1.0.4, starting at commit `e11860a`. The emulator ran Android 15 (API 35), ARM64, 1280 × 2856 at 60 Hz. Results apply to this setup. Physical devices and different datasets may behave differently.
 
 ## React rendering
 

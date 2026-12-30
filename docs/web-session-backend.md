@@ -1,4 +1,4 @@
-# Backend handoff for persistent Dream-Team web sessions
+# Backend handoff for persistent Cric Kit web sessions
 
 Deploy the backend change before releasing the new PWA. Keep the native and
 older client contracts working throughout rollout. The frontend uses the

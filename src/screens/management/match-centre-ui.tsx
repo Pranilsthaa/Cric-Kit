@@ -1,9 +1,16 @@
 import { Check } from "lucide-react-native";
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  type ViewStyle,
+} from "react-native";
 import Animated, { useReducedMotion } from "react-native-reanimated";
 import Svg, { Polygon } from "react-native-svg";
 
+import brand from "@/constants/brand.json";
 import { theme } from "@/constants/theme";
 import type { Fixture } from "@/features/leagues/schedule";
 import { Card } from "@/screens/shared/ui";
@@ -67,7 +74,7 @@ export function BrandMark() {
           fill={theme.colors.accent}
         />
       </Svg>
-      <Text style={styles.brandText}>Dream-Team</Text>
+      <Text style={styles.brandText}>{brand.name}</Text>
     </View>
   );
 }
@@ -160,7 +167,9 @@ export function NoticeBanner({
 }
 
 export function TeamDot({ seed }: { seed: string }) {
-  return <View style={[styles.teamDot, { backgroundColor: teamColor(seed) }]} />;
+  return (
+    <View style={[styles.teamDot, { backgroundColor: teamColor(seed) }]} />
+  );
 }
 
 export function TeamBadge({

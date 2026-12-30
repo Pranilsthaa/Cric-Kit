@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 
 import { ActionButton } from "@/components/action-button";
+import brand from "@/constants/brand.json";
 import { theme } from "@/constants/theme";
 import { toast } from "@/lib/sonner";
 
@@ -21,12 +22,14 @@ function installMode() {
     window.dreamTeamInstalled ||
     window.matchMedia("(display-mode: standalone)").matches ||
     ("standalone" in navigator && navigator.standalone)
-  ) return null;
+  )
+    return null;
 
   if (window.dreamTeamInstall || typeof navigator.install === "function") {
     return "prompt";
   }
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  const ios =
+    /iPhone|iPad|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   return ios ? "ios" : null;
 }
@@ -66,7 +69,9 @@ export function InstallApp() {
       window.dreamTeamInstalled = true;
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
-        toast.error("Couldn’t open the installer. Try your browser’s install menu.");
+        toast.error(
+          "Couldn’t open the installer. Try your browser’s install menu.",
+        );
       }
     } finally {
       setPending(false);
@@ -77,9 +82,16 @@ export function InstallApp() {
   if (!mode) return null;
   if (mode === "ios") {
     return (
-      <Text style={{ marginTop: 16, color: theme.colors.textMuted, fontFamily: theme.fonts.body, lineHeight: 22 }}>
-        In Safari, tap Share → Add to Home Screen. Turn on Open as Web App
-        if shown, then tap Add.
+      <Text
+        style={{
+          marginTop: 16,
+          color: theme.colors.textMuted,
+          fontFamily: theme.fonts.body,
+          lineHeight: 22,
+        }}
+      >
+        In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if
+        shown, then tap Add.
       </Text>
     );
   }
@@ -91,7 +103,7 @@ export function InstallApp() {
         loading={pending}
         onPress={install}
       >
-        Install Dream-Team
+        {`Install ${brand.name}`}
       </ActionButton>
     </View>
   );

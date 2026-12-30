@@ -1,6 +1,6 @@
-# Dream-Team development guide
+# Cric Kit development guide
 
-Dream-Team is a fantasy sports app built with Expo SDK 58, React Native 0.88, TypeScript and Bun. The current implementation supports cricket. Organizers manage competitions and record official results. Participants build one squad per tournament, choose a lineup for the next fixture and compete in overall and private standings.
+Cric Kit is a fantasy sports app built with Expo SDK 58, React Native 0.88, TypeScript and Bun. The current implementation supports cricket. Organizers manage competitions and record official results. Participants build one squad per tournament, choose a lineup for the next fixture and compete in overall and private standings.
 
 ## Where to start
 
@@ -167,7 +167,7 @@ revalidation of /sw.js, /install.js, the manifest and HTML on each request.
 The build generates a release-specific worker from the exported bundles.
 Metro development sessions deliberately skip registration.
 
-On supported browsers, tap Install Dream-Team on the login screen or in
+On supported browsers, tap Install Cric Kit on the login screen or in
 My account. The browser asks for confirmation. The button uses a deferred
 `beforeinstallprompt` event or `navigator.install()` when available.
 The launcher artwork comes from Android's `mipmap-xxxhdpi/ic_launcher.png`.

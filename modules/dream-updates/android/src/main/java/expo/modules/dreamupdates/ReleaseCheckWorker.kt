@@ -57,7 +57,7 @@ class ReleaseCheckWorker(context: Context, params: WorkerParameters) : Worker(co
 
 // Both the foreground prompt and the worker use the latest stable GitHub release.
 internal fun latestRelease(context: Context): Map<String, Any>? {
-  val connection = URL("https://api.github.com/repos/Pranilsthaa/Dream-Team/releases/latest")
+  val connection = URL("https://api.github.com/repos/Pranilsthaa/Cric-Kit/releases/latest")
     .openConnection() as HttpsURLConnection
   val release = try {
     connection.connectTimeout = 10000

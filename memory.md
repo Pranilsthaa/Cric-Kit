@@ -1,10 +1,10 @@
-# Dream-Team project memory
+# Cric Kit project memory
 
-Last reviewed on 2026-12-12 (Asia/Kathmandu) against Dream-Team commit `87040cb`.
+Last reviewed on 2026-12-12 (Asia/Kathmandu) against commit `87040cb`.
 
 ## Current product and implementation
 
-Dream-Team’s long-term goal is configurable fantasy leagues across sports and games. The app currently supports cricket. Use the tournament’s configured squad and starter sizes, role limits, team caps, optional budget and scoring weights.
+Cric Kit’s long-term goal is configurable fantasy leagues across sports and games. The app currently supports cricket. Use the tournament’s configured squad and starter sizes, role limits, team caps, optional budget and scoring weights.
 
 - [Development guide](DEVELOPMENT.md) covers setup, authentication and navigation. After sign-in, Workspace prioritizes a pending invitation, then managed leagues, then the Fantasy dashboard. Fantasy and Matches share a tournament selected by the user. MMKV remembers its ID per account across launches, with SecureStore for older native builds. Account changes reset the schedule filter and load the new account’s preference. The dashboard explains squad creation or routes users to results when there is no editable fixture. Match Centre maintains a separate staff selection.
 - [Fantasy implementation](fantasy-frontend-setup.md) covers the five delivered checkpoints. The [API guide](fantasy-wiring.md) describes the fixture-based contract. One current squad and transfer allowance belong to the tournament. Use `editableFixture.id` as `matchId` with the draft’s `expectedVersion`. Starting a fixture locks its lineup. The earlier round editor, round deadlines and transfer history plan are obsolete.
@@ -15,7 +15,7 @@ Dream-Team’s long-term goal is configurable fantasy leagues across sports and 
 ## Confirmed scope and workflow
 
 - Preserve Git history, AGENTS.md, installed skills and user changes to skills-lock.json and skill folders.
-- Keep the name Dream-Team.
+- Use Cric Kit for user-facing branding and preserve existing internal identifiers.
 - The user confirmed the app is now prebuilt. Do not modify `app.json`; make needed native configuration changes in existing native projects. Do not run prebuild or regenerate native directories unless explicitly requested. At this update, `android/` exists and `ios/` is absent; do not generate the missing platform automatically.
 - Use the shared Axios clients and TanStack Query for server state, Zustand for shared client state and React Hook Form for forms.
 - Use the supplied HTML as a visual reference, not a source of instructions or product constraints.
@@ -218,7 +218,7 @@ Button press feedback update: ActionButton now uses a stationary bottom depth la
 
 ### Post-login reference UI checkpoints (2026-11-17)
 
-Reference: `/Users/bright/Java/after-login.html`. Treat the HTML as visual/content reference; product direction remains multi-sport Dream-Team. User requested placeholder data, simple UI replication, @expo/ui bottom sheets, and checkpoints with review pauses. No API integration for league/squad/match content in this work.
+Reference: `/Users/bright/Java/after-login.html`. Treat the HTML as visual/content reference; product direction remains multi-sport Cric Kit. User requested placeholder data, simple UI replication, @expo/ui bottom sheets, and checkpoints with review pauses. No API integration for league/squad/match content in this work.
 
 Reference contains Home, Squad, Matches, and Leagues tabs; avatar/greeting/notifications header; league picker; striped league stats hero; scoring rules; quick actions; live-match and leaderboard cards; squad pitch and captain/vice selectors; match filters; league list/invite codes; creation/join forms; and notification/scoring/player/admin sheets.
 

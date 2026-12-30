@@ -29,9 +29,10 @@ class UpdateDownload(private val ctx: Context) {
     require(version.matches(Regex("""\d+\.\d+\.\d+""")))
     require(digest.matches(Regex("[0-9a-f]{64}")))
     clear()
-    val url = "https://github.com/Pranilsthaa/Dream-Team/releases/download/v$version/Dream-Team-v$version.apk"
+    val url = "https://github.com/Pranilsthaa/Cric-Kit/releases/download/v$version/Dream-Team-v$version.apk"
+    val appName = ctx.applicationInfo.loadLabel(ctx.packageManager)
     val request = DownloadManager.Request(Uri.parse(url))
-      .setTitle("Dream-Team v$version")
+      .setTitle("$appName v$version")
       .setDestinationInExternalFilesDir(ctx, null, "updates/$version.bin")
       .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
     val downloadId = manager.enqueue(request)
@@ -101,9 +102,10 @@ internal fun showUpdateNotification(context: Context, version: String, downloade
   val launch = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return false
   launch.putExtra("dreamUpdateReady", true)
   val open = PendingIntent.getActivity(context, NOTIFICATION, launch, PendingIntent.FLAG_IMMUTABLE)
+  val appName = context.applicationInfo.loadLabel(context.packageManager)
   val notification = NotificationCompat.Builder(context, CHANNEL)
     .setSmallIcon(if (downloaded) android.R.drawable.stat_sys_download_done else android.R.drawable.stat_sys_download)
-    .setContentTitle(if (downloaded) "Dream-Team v$version downloaded" else "Dream-Team v$version is available")
+    .setContentTitle(if (downloaded) "$appName v$version downloaded" else "$appName v$version is available")
     .setContentText(if (downloaded) "Tap to verify and install the update." else "Tap to view the update.")
     .setContentIntent(open)
     .setAutoCancel(true)

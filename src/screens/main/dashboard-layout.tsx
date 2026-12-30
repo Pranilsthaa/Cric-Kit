@@ -24,7 +24,7 @@ export function DashboardLayout() {
       <View style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.brand}>
-            DREAM<Text style={styles.highlight}> TEAM</Text>
+            CRIC<Text style={styles.highlight}> KIT</Text>
           </Text>
           {managesLeague ? (
             <Pressable

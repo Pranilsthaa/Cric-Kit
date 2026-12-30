@@ -7,6 +7,7 @@ import Animated, {
   useReducedMotion,
 } from "react-native-reanimated";
 
+import brand from "@/constants/brand.json";
 import { theme } from "@/constants/theme";
 
 const players = [
@@ -67,7 +68,7 @@ export function SquadPreview({ wide = false }: { wide?: boolean }) {
         <View style={styles.centerCircle} />
       </View>
       <View style={styles.brandRow}>
-        <Text style={styles.brand}>DREAM-TEAM</Text>
+        <Text style={styles.brand}>{brand.name.toUpperCase()}</Text>
         <Text style={styles.previewLabel}>SQUAD PREVIEW</Text>
       </View>
       <View style={styles.tag}>

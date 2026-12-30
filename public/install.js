@@ -1,7 +1,7 @@
 // Loaded only by the production web document.
 if ("serviceWorker" in navigator && window.isSecureContext) {
   navigator.serviceWorker.register("/sw.js").catch((error) => {
-    console.warn("Dream-Team offline setup failed", error);
+    console.warn("Cric Kit offline setup failed", error);
   });
 }
 

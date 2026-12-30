@@ -20,6 +20,7 @@ import {
 } from "react-native";
 
 import { ActionButton } from "@/components/action-button";
+import brand from "@/constants/brand.json";
 import { theme } from "@/constants/theme";
 import { toast } from "@/lib/sonner";
 
@@ -125,7 +126,7 @@ export function AppUpdates({ children }: PropsWithChildren) {
         setPermission(updater.canInstall());
         setRelease(update);
       } else if (manual) {
-        toast.info(`Dream-Team v${updater.version} is up to date.`);
+        toast.info(`${brand.name} v${updater.version} is up to date.`);
       }
     } catch (cause) {
       if (!manual) {
@@ -249,7 +250,7 @@ export function AppUpdates({ children }: PropsWithChildren) {
           <View style={styles.overlay}>
             <View style={styles.card}>
               <Text accessibilityRole="header" style={styles.title}>
-                Update Dream-Team
+                Update {brand.name}
               </Text>
               <Text style={styles.body}>
                 {ready
@@ -262,8 +263,8 @@ export function AppUpdates({ children }: PropsWithChildren) {
               </Text>
               {!permission && !downloading && (
                 <Text style={styles.body}>
-                  In Android settings, turn on “Allow from this source” for
-                  Dream-Team. Then return here to continue.
+                  In Android settings, turn on “Allow from this source” for{" "}
+                  {brand.name}. Then return here to continue.
                 </Text>
               )}
               {(error || release.state === "failed") && (

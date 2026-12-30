@@ -79,5 +79,5 @@ jobs:
             flags+=(--prerelease --latest=false)
           fi
           gh release create "$TAG" "$RUNNER_TEMP/Dream-Team-$TAG.apk" \
-            --target "$GITHUB_SHA" --title "Dream-Team $TAG" \
+            --target "$GITHUB_SHA" --title "Cric Kit $TAG" \
             --notes-file "$RUNNER_TEMP/notes.md" "${flags[@]}"

@@ -1,6 +1,6 @@
-# Dream-Team
+# Cric Kit
 
-Dream-Team is a cricket app for local tournaments. Organizers can keep score on a phone, and anyone following the tournament can play fantasy cricket with the same players they watch at the ground.
+Cric Kit is a cricket app for local tournaments. Organizers can keep score on a phone, and anyone following the tournament can play fantasy cricket with the same players they watch at the ground.
 
 ## Fantasy
 
