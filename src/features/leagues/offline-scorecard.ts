@@ -1,6 +1,18 @@
 import type { Innings, ScoringAction, StaffScorecard } from "./scoring";
 
 export type OfflineAction = Exclude<ScoringAction, { kind: "undo" }>;
+export type LocalAction = OfflineAction | { kind: "end-innings" };
+export type MatchRules = {
+  ballsPerOver: number;
+  lastBatter: boolean;
+  consecutiveOvers: boolean;
+};
+
+const officialRules: MatchRules = {
+  ballsPerOver: 6,
+  lastBatter: false,
+  consecutiveOvers: false,
+};
 
 class CricketInputError extends Error {}
 
@@ -14,6 +26,14 @@ export function replayOfflineScoring(
   base: StaffScorecard,
   actions: readonly OfflineAction[],
 ): StaffScorecard {
+  return replayScoring(base, actions, officialRules);
+}
+
+export function replayScoring(
+  base: StaffScorecard,
+  actions: readonly LocalAction[],
+  { ballsPerOver, lastBatter, consecutiveOvers }: MatchRules,
+): StaffScorecard {
   if (!actions.length) return base;
 
   const { overs, players } = base;
@@ -25,7 +45,9 @@ export function replayOfflineScoring(
     overRunsConceded:
       entry.overRunsConceded ??
       entry.balls
-        .filter((ball) => ball.over === Math.floor(entry.legalBalls / 6))
+        .filter(
+          (ball) => ball.over === Math.floor(entry.legalBalls / ballsPerOver),
+        )
         .reduce((sum, ball) => sum + bowlerRuns(ball), 0),
   }));
   const stats = new Map(
@@ -96,9 +118,16 @@ export function replayOfflineScoring(
     }
     if (!current || current.closed)
       throw new CricketInputError("Start an innings before recording play");
+    if (play.kind === "end-innings") {
+      current.closed = true;
+      continue;
+    }
     if (play.kind === "bowler") {
       getPlayer(play.playerId, current.bowlingTeamId);
-      if (current.bowlerId || current.previousBowlerId === play.playerId) {
+      if (
+        current.bowlerId ||
+        (!consecutiveOvers && current.previousBowlerId === play.playerId)
+      ) {
         throw new CricketInputError(
           "Select a different bowler at the start of the next over",
         );
@@ -122,7 +151,11 @@ export function replayOfflineScoring(
     if (play.kind !== "ball")
       throw new CricketInputError("Unknown scoring action");
     const { strikerId, nonStrikerId, bowlerId } = current;
-    if (!strikerId || !nonStrikerId || !bowlerId)
+    const batterCount = players.filter(
+      (player) => player.teamId === current.battingTeamId,
+    ).length;
+    const solo = lastBatter && current.wickets === batterCount - 1;
+    if (!strikerId || (!nonStrikerId && !solo) || !bowlerId)
       throw new CricketInputError(
         "Select both batters and the bowler before scoring a delivery",
       );
@@ -211,8 +244,8 @@ export function replayOfflineScoring(
       bowlerId,
       legalBall,
       runs,
-      over: Math.floor(current.legalBalls / 6),
-      ballInOver: (current.legalBalls % 6) + 1,
+      over: Math.floor(current.legalBalls / ballsPerOver),
+      ballInOver: (current.legalBalls % ballsPerOver) + 1,
     });
     current.runs += runs;
     current.extras += extraRuns + penalty;
@@ -239,7 +272,7 @@ export function replayOfflineScoring(
       bowler.balls_bowled++;
       if (runs === 0) bowler.dots_bowled++;
       current.legalBalls++;
-      if (current.legalBalls % 6 === 0) {
+      if (current.legalBalls % ballsPerOver === 0) {
         if (!current.overRunsConceded) bowler.maidens++;
         current.overRunsConceded = 0;
         [current.strikerId, current.nonStrikerId] = [
@@ -250,12 +283,14 @@ export function replayOfflineScoring(
         current.bowlerId = null;
       }
     }
-    const batterCount = players.filter(
-      (player) => player.teamId === current.battingTeamId,
-    ).length;
+    // Normalize both ends after a wicket, odd runs and over changes.
+    if (lastBatter && current.wickets === batterCount - 1) {
+      current.strikerId ??= current.nonStrikerId;
+      current.nonStrikerId = null;
+    }
     current.closed =
-      current.legalBalls === overs * 6 ||
-      current.wickets === batterCount - 1 ||
+      current.legalBalls === overs * ballsPerOver ||
+      current.wickets === (lastBatter ? batterCount : batterCount - 1) ||
       (current.target !== null && current.runs >= current.target);
   }
 

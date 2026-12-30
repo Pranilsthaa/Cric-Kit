@@ -24,6 +24,19 @@ export function useLeagues() {
     enabled: session.status === "signed-in",
   });
 }
+
+export function useMatchAccess() {
+  const { session } = useAuth();
+  const query = useLeagues();
+  const userId = session.user?.id;
+  const eligible = !!userId && query.data?.pages.some(({ data }) =>
+    data.some(({ ownerId, viewerRole }) =>
+      ownerId === userId || viewerRole === "owner" || viewerRole === "admin" || viewerRole === "scorer",
+    ),
+  );
+  return { eligible, query };
+}
+
 export function useSelectedLeague() {
   const query = useLeagues();
   const id = useLeagueSelection((state) => state.id);

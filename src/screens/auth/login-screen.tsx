@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
@@ -25,10 +26,11 @@ import { useSignInMutation } from "@/features/auth/hooks";
 import { ApiError } from "@/lib/api/api-error";
 import { toast } from "@/lib/sonner";
 import { useAuth } from "@/providers/auth-provider";
+import { RefreshCw } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AuthField } from "./auth-field";
-import { SquadPreview } from "./squad-preview";
 import { InstallApp } from "./install-app";
+import { SquadPreview } from "./squad-preview";
 
 type Mode = "login" | "signup";
 const noticeEntrance = FadeIn.duration(160);
@@ -95,18 +97,18 @@ export function LoginScreen() {
         !values
           ? { mode: "google" }
           : signup
-          ? {
-              mode: "signup",
-              input: {
-                username: values.username,
-                email: values.email,
-                password: values.password,
+            ? {
+                mode: "signup",
+                input: {
+                  username: values.username,
+                  email: values.email,
+                  password: values.password,
+                },
+              }
+            : {
+                mode: "login",
+                input: { email: values.email, password: values.password },
               },
-            }
-          : {
-              mode: "login",
-              input: { email: values.email, password: values.password },
-            },
       );
       if (values && signup) toast.success("Account created.");
       if (values) resetField("password", { defaultValue: "" });
@@ -116,16 +118,24 @@ export function LoginScreen() {
         setClock(now);
         setRetryUntil(now + (error.retryAfterSeconds ?? 60) * 1000);
       }
-      const message = error instanceof Error ? error.message : "Could not sign in. Please try again.";
-      if (!(error instanceof ApiError) || error.kind !== "http" || error.status >= 500) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : "Could not sign in. Please try again.";
+      if (
+        !(error instanceof ApiError) ||
+        error.kind !== "http" ||
+        error.status >= 500
+      ) {
         toast.error(message);
         return;
       }
       setError("root.server", {
         type: "server",
-        message: values && error.status === 401
-          ? "The email or password is incorrect. Please try again."
-          : message,
+        message:
+          values && error.status === 401
+            ? "The email or password is incorrect. Please try again."
+            : message,
       });
     } finally {
       mutation.reset();
@@ -153,7 +163,12 @@ export function LoginScreen() {
   }
 
   return (
-    <View style={[styles.safeArea, { marginBottom: bottom, paddingTop: Platform.OS === "web" ? top : 0 }]}>
+    <View
+      style={[
+        styles.safeArea,
+        { marginBottom: bottom, paddingTop: Platform.OS === "web" ? top : 0 },
+      ]}
+    >
       <StatusBar hidden />
       <KeyboardAwareScrollView
         style={styles.keyboard}
@@ -166,7 +181,35 @@ export function LoginScreen() {
           <View style={wide && styles.preview}>
             <SquadPreview wide={wide} />
           </View>
-          <View style={[styles.main, wide && styles.formPanel, compact && styles.compact]}>
+          <View
+            style={[
+              styles.main,
+              wide && styles.formPanel,
+              compact && styles.compact,
+            ]}
+          >
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.dismissTo("/")}
+              style={{
+                minHeight: 44,
+                flexDirection: "row",
+                alignItems: "center",
+                columnGap: 3,
+              }}
+            >
+              <RefreshCw size={16} color={colors.accent} />
+
+              <Text
+                style={{
+                  color: colors.accent,
+                  fontFamily: fonts.label,
+                  fontSize: 16,
+                }}
+              >
+                Switch modes
+              </Text>
+            </Pressable>
             <View style={styles.intro}>
               <Text accessibilityRole="header" style={styles.heading}>
                 Your game.{"\n"}Your league.
@@ -247,9 +290,7 @@ export function LoginScreen() {
                 onEdit={clearFeedback}
                 nativeID="password"
                 label="Password"
-                placeholder={
-                  signup ? "At least 8 characters" : "Your password"
-                }
+                placeholder={signup ? "At least 8 characters" : "Your password"}
                 editable={!busy}
                 maxLength={128}
                 secureTextEntry={!passwordVisible}

@@ -33,7 +33,7 @@ export function AccountScreen() {
           style={styles.back}
           accessibilityRole="button"
           onPress={() =>
-            router.canGoBack() ? router.back() : router.replace("/workspace")
+            router.canGoBack() ? router.back() : router.replace("/")
           }
         >
           <ArrowLeft size={20} color={colors.accent} />
@@ -80,6 +80,9 @@ export function AccountScreen() {
             </ActionButton>
           </>
         ) : null}
+        <ActionButton variant="secondary" onPress={() => router.dismissTo("/")}>
+          Switch game mode
+        </ActionButton>
         <ActionButton onPress={() => router.push("/fantasy-invite")}>
           Join a private league
         </ActionButton>
@@ -126,6 +129,7 @@ export function AccountScreen() {
             setBusy(true);
             try {
               await logout.mutateAsync();
+              if (router.canDismiss()) router.dismissAll();
               toast.info("Signed out.");
             } catch (error) {
               toast.error(

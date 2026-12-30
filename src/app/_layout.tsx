@@ -63,26 +63,38 @@ const secondaryHeader = {
   headerTintColor: theme.colors.text,
 };
 
+const publicScreens = new Set([
+  "index",
+  "workspace",
+  "quick-match",
+  "quick-match-new",
+  "quick-score",
+]);
+
 function AuthNavigator() {
   const animation = useStackAnimation();
   const { session } = useAuth();
-  if (session.status === "restoring" || session.status === "restore-error")
-    return <SessionGate />;
+  const waiting =
+    session.status === "restoring" || session.status === "restore-error";
   return (
     <Stack
+      screenLayout={({ route, children }) =>
+        waiting && !publicScreens.has(route.name) ? <SessionGate /> : children
+      }
       screenOptions={{
         animation,
         headerShown: false,
         contentStyle: { backgroundColor: theme.colors.background },
       }}
     >
-      <Stack.Protected
-        guard={session.status === "signed-out"}
-        redirectTo="/workspace"
-      >
-        <Stack.Screen name="index" />
-      </Stack.Protected>
-      <Stack.Protected guard={session.status === "signed-in"} redirectTo="/">
+      <Stack.Screen name="index" dangerouslySingular />
+      <Stack.Screen name="workspace" />
+      <Stack.Screen name="login" />
+      <Stack.Screen name="quick-match" />
+      <Stack.Screen name="quick-match-new" />
+      <Stack.Screen name="quick-score" />
+      {/* Preserve private deep links during restoration, without mounting their content. */}
+      <Stack.Protected guard={session.status !== "signed-out"}>
         <Stack.Screen name="(main)" />
         <Stack.Screen name="match-points" options={{ ...secondaryHeader, title: "Points" }} />
         <Stack.Screen name="pick-team" options={{ ...secondaryHeader, title: "Pick Team" }} />
@@ -101,7 +113,6 @@ function AuthNavigator() {
           options={{ ...secondaryHeader, title: "Private league" }}
         />
         <Stack.Screen name="account" />
-        <Stack.Screen name="workspace" options={{ animation: "none" }} />
         <Stack.Screen name="manage-matches" />
         <Stack.Screen name="tournament-team" />
         <Stack.Screen name="score-match" />

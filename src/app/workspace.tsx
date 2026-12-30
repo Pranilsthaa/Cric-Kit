@@ -1,1 +1,5 @@
-export { WorkspaceScreen as default } from "@/screens/workspace/workspace-screen";
+import { Redirect } from "expo-router";
+
+export default function Workspace() {
+  return <Redirect href="/" />;
+}

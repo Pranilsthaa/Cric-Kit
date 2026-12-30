@@ -17,11 +17,7 @@ import { LeagueChips, dashboardStyles as shared } from "@/screens/shared/ui";
 import { integerBetween } from "@/lib/form-validation";
 
 export type ScoringEditor =
-  | "innings"
-  | "bowler"
-  | "batter"
-  | "delivery"
-  | "undo";
+  "innings" | "bowler" | "batter" | "delivery" | "undo";
 type Option = { id: string; name: string };
 type Values = {
   team: string;
@@ -44,6 +40,7 @@ export function ScoringForm({
   card,
   innings,
   teams,
+  quickRules,
   busy,
   submit,
 }: {
@@ -51,6 +48,7 @@ export function ScoringForm({
   card: StaffScorecard;
   innings?: Innings;
   teams: Option[];
+  quickRules?: { consecutiveOvers: boolean };
   busy: boolean;
   submit: (action: ScoringAction) => Promise<void>;
 }) {
@@ -81,7 +79,11 @@ export function ScoringForm({
   );
   const candidates =
     editor === "bowler"
-      ? bowling.filter((player) => player.id !== innings?.previousBowlerId)
+      ? bowling.filter(
+          (player) =>
+            quickRules?.consecutiveOvers ||
+            player.id !== innings?.previousBowlerId,
+        )
       : card.players.filter(
           (player) =>
             player.teamId === innings?.battingTeamId &&
@@ -187,7 +189,11 @@ export function ScoringForm({
         <>
           {choose(
             "team",
-            innings ? "Chasing team" : "Batting first · from toss decision",
+            innings
+              ? "Chasing team"
+              : quickRules
+                ? "Batting first"
+                : "Batting first · from toss decision",
             innings
               ? teams.filter((item) => item.id === innings.bowlingTeamId)
               : teams,
@@ -225,7 +231,7 @@ export function ScoringForm({
           )}
           {noBall ? (
             <Text style={shared.body}>
-              The server adds the no-ball penalty automatically.
+              The no-ball penalty is added automatically.
             </Text>
           ) : null}
           {!extraOnly ? (

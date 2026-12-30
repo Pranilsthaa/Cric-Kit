@@ -2,6 +2,19 @@
 
 Cric Kit is a cricket app for local tournaments. Organizers can keep score on a phone, and anyone following the tournament can play fantasy cricket with the same players they watch at the ground.
 
+Choose **Fantasy** or **Quick Match** when you open Cric Kit. Sign in as a league owner, admin or scorer to see **Manage Matches**. You can switch modes from **My account** or use **Manage** on the Fantasy dashboard.
+
+## Quick Match
+
+Score a casual game without an account. To use the PWA offline, open it online first and let it finish loading.
+
+1. Choose **Quick Match → New match**. Enter two team names, 2–11 players per team and 1–50 overs per side. The teams can have different numbers of players.
+2. Open **Match rules** to change the balls per over, let the last batter play alone or require a different bowler each over. The defaults are six legal balls, two active batters and consecutive overs allowed.
+3. Create the match, choose who bats first and select both openers and a bowler. Use the run pad or **Extras or wicket**. You can leave the scorer and resume from **Quick Match**.
+4. Use **Undo last action** to correct mistakes before locking the result. **End innings early** uses the current scores. **Abandon match** keeps the scorecard with no winner.
+
+Scores save automatically on the device. Anyone using that same app installation or browser profile can view, resume or delete them, even after logout. Quick matches never upload to a league. Clearing app or site data removes them.
+
 ## Fantasy
 
 Pick a squad from the teams in your tournament. You can have your school’s opening batter and the rival team’s best bowler on the same side.
@@ -30,7 +43,7 @@ The scorecard updates as you score. Tap **Scorecard** during the match to check 
 - **Bowling** includes overs, maidens, runs, wickets and economy rate.
 - **Fielding** includes catches, stumpings and run-outs.
 
-**Poor signal at the ground?** Open the match while connected, then switch to **Offline**. Keep scoring on the same phone. When you’re back online, tap **Sync offline actions** to update the score for everyone, then switch back to **Online**.
+**Poor signal during an official match?** Open the match while connected, then switch to **Offline**. Keep scoring on the same phone. When you’re back online, tap **Sync offline actions** to update the score for everyone, then switch back to **Online**.
 
 **Following from home?** Open **Matches** to check the schedule, follow a live scorecard or see who won and by how many runs or wickets.
 

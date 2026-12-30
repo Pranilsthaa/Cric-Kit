@@ -22,12 +22,14 @@ export function ScorecardDetails({
   finished = Boolean(card.official) || card.status === "cancelled",
   showFielding = false,
   deliveryLimit = 6,
+  ballsPerOver = 6,
 }: {
   card: ScorecardData;
   defaultInnings?: "first" | "last";
   finished?: boolean;
   showFielding?: boolean;
   deliveryLimit?: number;
+  ballsPerOver?: number;
 }) {
   const [selected, select] = useState<number>();
   const innings =
@@ -74,6 +76,7 @@ export function ScorecardDetails({
         players={card.players}
         showFielding={showFielding}
         deliveryLimit={deliveryLimit}
+        ballsPerOver={ballsPerOver}
       />
     </>
   );
@@ -86,6 +89,7 @@ function InningsScorecard({
   players,
   showFielding,
   deliveryLimit,
+  ballsPerOver,
 }: {
   innings: Innings;
   finished: boolean;
@@ -93,6 +97,7 @@ function InningsScorecard({
   players: PlayerStats[];
   showFielding: boolean;
   deliveryLimit: number;
+  ballsPerOver: number;
 }) {
   const playersById = new Map(players.map((player) => [player.id, player]));
   const playerName = (id: string) => playersById.get(id)?.name ?? "Player";
@@ -117,7 +122,7 @@ function InningsScorecard({
       )
     : [];
   const score = `${innings.runs}/${innings.wickets}`;
-  const overs = oversLabel(innings.legalBalls);
+  const overs = oversLabel(innings.legalBalls, ballsPerOver);
   const breakdown = extrasBreakdown(innings);
   const closed = innings.closed || finished;
 
@@ -179,7 +184,7 @@ function InningsScorecard({
           <View style={styles.summaryValues}>
             <Text style={styles.summaryValue}>{score}</Text>
             <Text style={styles.subtle}>
-              {overs} ov · RR {rate(innings.runs * 6, innings.legalBalls)}
+              {overs} ov · RR {rate(innings.runs * ballsPerOver, innings.legalBalls)}
             </Text>
             {innings.target !== null ? (
               <Text style={styles.subtle}>· Target {innings.target}</Text>
@@ -209,11 +214,11 @@ function InningsScorecard({
                 key={id}
                 name={player.name}
                 values={[
-                  oversLabel(player.balls_bowled),
+                  oversLabel(player.balls_bowled, ballsPerOver),
                   player.maidens ?? "—",
                   player.runs_conceded,
                   player.wickets,
-                  rate(player.runs_conceded * 6, player.balls_bowled),
+                  rate(player.runs_conceded * ballsPerOver, player.balls_bowled),
                 ]}
                 highlight={3}
               />

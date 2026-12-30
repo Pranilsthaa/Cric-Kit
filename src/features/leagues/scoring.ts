@@ -40,7 +40,7 @@ export type Delivery = {
 type RecordedBall = Delivery & {
   sequence: number;
   strikerId: string;
-  nonStrikerId: string;
+  nonStrikerId: string | null;
   bowlerId: string;
   runs: number;
   legalBall: boolean;
@@ -196,8 +196,8 @@ export async function publishMatchResult(path: string, version: number) {
   return data;
 }
 
-export function oversLabel(balls: number) {
-  return `${Math.floor(balls / 6)}.${balls % 6}`;
+export function oversLabel(balls: number, ballsPerOver = 6) {
+  return `${Math.floor(balls / ballsPerOver)}.${balls % ballsPerOver}`;
 }
 
 export function matchResultLabel(result: FixtureResult, { team1, team2 }: Pick<Fixture, "team1" | "team2">) {

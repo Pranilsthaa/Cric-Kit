@@ -91,7 +91,7 @@ export function FantasyInviteScreen() {
     usePendingFantasyInvite.setState({ pending: { token, accountId: userId } });
   });
 
-  if (linkToken === undefined && !invalidInvite && pending && session.status === "signed-out") return <Redirect href="/" />;
+  if (linkToken === undefined && !invalidInvite && pending && session.status === "signed-out") return <Redirect href="/login?next=invite" />;
 
   return (
     <ScrollView style={shared.screen} contentContainerStyle={shared.scroll} keyboardShouldPersistTaps="handled">
@@ -119,7 +119,7 @@ export function FantasyInviteScreen() {
             setError(undefined);
           }}>Clear pending invite</ActionButton>
         ) : null}
-        {!userId ? <ActionButton variant="secondary" onPress={() => router.replace("/")}>Sign in</ActionButton> : null}
+        {!userId ? <ActionButton variant="secondary" onPress={() => router.replace("/login?next=invite")}>Sign in</ActionButton> : null}
       </Card>
     </ScrollView>
   );

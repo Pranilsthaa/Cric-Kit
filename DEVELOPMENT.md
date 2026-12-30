@@ -23,10 +23,11 @@ This repository tracks the prebuilt `android/` project. There is no `ios/` proje
 
 ## Navigation
 
-After login or registration, [Workspace](src/screens/workspace/workspace-screen.tsx) resumes a pending invite first. Otherwise it opens Match Centre for accounts with managed leagues and Fantasy for everyone else. The avatar opens `/account` for profile and logout. Password reset remains unavailable.
+The public [mode picker](src/screens/workspace/workspace-screen.tsx) opens at `/` during session restoration. General sign-in returns to the picker. Selecting Fantasy before login continues to `/home` after authentication. Invite links return to the invite flow. The avatar opens `/account` for profile, mode switching and logout.
 
 | Area | Routes and responsibilities |
 | --- | --- |
+| Quick Match | Public `/quick-match`, `/quick-match-new` and `/quick-score?id=…` routes list local matches, set up a game and resume scoring. IndexedDB on web and a dedicated MMKV store on native persist the rules, named teams and actions across logouts. No account or sync is involved. |
 | Participant tabs | `/home` (Fantasy) and `/matches` share an explicit tournament choice saved per account on this device. Staff tournament selection is independent. |
 | Squad | `/squad` builds a squad, `/pick-team` manages starters and captaincy, and `/transfers` edits membership. |
 | Points and leagues | `/match-points`, `/fantasy-general-standings` and `/fantasy-group` show results. The public `/fantasy-invite` route accepts links before sign-in. |
@@ -89,9 +90,9 @@ New users can choose **Continue with Google**. Existing users sign in with their
 
 ## Authentication and native setup
 
-Native refresh credentials are encrypted with Expo SecureStore and scoped to the configured API URL. Access tokens and public profiles stay in memory. Startup restores a saved session by rotating its refresh credential. Network failure preserves it and offers retry. A revoked or expired session returns to sign-in.
+Native refresh credentials are encrypted with Expo SecureStore and scoped to the configured API URL. Access tokens and public profiles stay in memory. Startup restores a saved session by rotating its refresh credential. Network failure preserves it and offers retry. A revoked or expired session returns to the picker.
 
-Web and installed PWAs use a persistent HttpOnly refresh cookie. Deploy the [backend cookie contract](docs/web-session-backend.md) first. Use a same-site HTTPS API URL and an explicit CORS allowlist if the origins differ. Local web and API servers should use the same hostname. Each page load posts an empty JSON object to `/auth/refresh`. A 401 opens login quietly. No tokens are written to localStorage or sessionStorage.
+Web and installed PWAs use a persistent HttpOnly refresh cookie. Deploy the [backend cookie contract](docs/web-session-backend.md) first. Use a same-site HTTPS API URL and an explicit CORS allowlist if the origins differ. Local web and API servers should use the same hostname. Each page load posts an empty JSON object to `/auth/refresh`. A 401 leaves the user signed out with access to game modes. No tokens are written to localStorage or sessionStorage.
 
 Metro selects [session-storage.native.ts](src/features/auth/session-storage.native.ts) on Android and iOS and [session-storage.ts](src/features/auth/session-storage.ts) on web. The native adapter checks the stored API URL and refresh expiry format before restoration. The checked-in Android manifest does not explicitly configure SecureStore backup exclusions. Check the merged manifest before relying on backup exclusions.
 
@@ -167,7 +168,7 @@ revalidation of /sw.js, /install.js, the manifest and HTML on each request.
 The build generates a release-specific worker from the exported bundles.
 Metro development sessions deliberately skip registration.
 
-On supported browsers, tap Install Cric Kit on the login screen or in
+On supported browsers, tap Install Cric Kit on the picker, login screen or in
 My account. The browser asks for confirmation. The button uses a deferred
 `beforeinstallprompt` event or `navigator.install()` when available.
 The launcher artwork comes from Android's `mipmap-xxxhdpi/ic_launcher.png`.
@@ -184,9 +185,10 @@ replacement. With a long roster, the first upward swipe should scroll the
 players. Scroll to the end, select a player and reopen the sheet. The
 search field should be visible again.
 
-After the first successful install, test with networking disabled. The public
-entry shell should reload at / and deep links should show the reconnect page.
-Restore connectivity and tap Try again. Live data and authentication require
-network access. The worker caches only public build assets and the anonymous
-root document, never API responses. Keep the server root anonymous. Updates
-wait for existing windows to close so a scoring session is not interrupted.
+After the worker activates, disable networking. Reload the picker, create a
+Quick Match and record a delivery. Close and reopen its scoring URL. Check
+the score, open the extras sheet twice and resume from history. Other deep
+links show the reconnect page with a link to Quick Match. The worker caches
+only public build assets and anonymous picker and Quick Match documents.
+API responses stay out of the cache. Updates wait for existing windows to
+close so a scoring session is not interrupted.

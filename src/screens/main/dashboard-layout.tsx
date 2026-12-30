@@ -1,10 +1,10 @@
 import { theme } from "@/constants/theme";
-import { useLeagues } from "@/features/leagues/hooks";
+import { useMatchAccess } from "@/features/leagues/hooks";
 import { useAuth } from "@/providers/auth-provider";
 import { TournamentPicker } from "@/screens/shared/tournament-picker";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { ClipboardList } from "lucide-react-native";
+import { SlidersHorizontal } from "lucide-react-native";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,10 +13,7 @@ import { DashboardTabs } from "./dashboard-tabs";
 export function DashboardLayout() {
   const { top } = useSafeAreaInsets();
   const { session } = useAuth();
-  const leagues = useLeagues();
-  const managesLeague = leagues.data?.pages.some(
-    (page) => page.data.length > 0,
-  );
+  const { eligible: managesLeague } = useMatchAccess();
   const username = session.user?.username ?? "Captain";
   return (
     <View style={[styles.outer, { paddingTop: top }]}>
@@ -29,11 +26,12 @@ export function DashboardLayout() {
           {managesLeague ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel="Open Match Manager"
+              accessibilityLabel="Manage matches"
               onPress={() => router.navigate("/manage-matches")}
-              style={styles.bell}
+              style={styles.manage}
             >
-              <ClipboardList color={theme.colors.accent} size={22} />
+              <SlidersHorizontal color={theme.colors.accent} size={17} />
+              <Text style={styles.manageText}>Manage</Text>
             </Pressable>
           ) : null}
           <Pressable
@@ -42,9 +40,11 @@ export function DashboardLayout() {
             onPress={() => router.push("/account")}
             style={styles.profile}
           >
-            <Text numberOfLines={1} style={styles.name}>
-              {username}
-            </Text>
+            {!managesLeague && (
+              <Text numberOfLines={1} style={styles.name}>
+                {username}
+              </Text>
+            )}
             <View style={styles.avatar}>
               <Text style={styles.initial}>
                 {username.slice(0, 1).toUpperCase()}
@@ -105,9 +105,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
   },
   initial: { fontFamily: fonts.display, fontSize: 20, color: colors.ink },
-  bell: {
-    width: 44,
-    height: 48,
+  manageText: { color: colors.accent, fontFamily: fonts.label, fontSize: 15 },
+  manage: {
+    flexDirection: "row",
+    gap: 7,
+    minHeight: 44,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
   },

@@ -75,8 +75,8 @@ Cache-Control: no-store
   The app serializes session requests across same-origin tabs when Web Locks
   are available. The server must still handle concurrency safely.
 - Return **401** for a missing, expired, revoked or invalid refresh cookie.
-  A fresh anonymous visit makes this call too. The app quietly opens login on
-  startup and shows an expiry message if a signed-in session ends. Keep
+  A fresh anonymous visit makes this call too. The picker stays available
+  to guests and shows an expiry message if a signed-in session ends. Keep
   expired sessions distinct from validation errors and origin failures.
 - Return **403** for rejected origins, **429** for rate limits and **5xx** for
   temporary server failures. Preserve the cookie on those failures. The app
@@ -130,7 +130,7 @@ and [credentialed CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides
 
 ## 4. Verify before releasing the PWA
 
-1. With no cookie, POST refresh returns 401 and the login screen opens.
+1. With no cookie, POST refresh returns 401. The picker opens and Fantasy requests sign-in.
 2. Register or log in. Inspect Set-Cookie and the JSON grant. Confirm there
    is no refresh token in the response body or browser storage accessible to scripts.
 3. Reload, close and relaunch the installed PWA, then open two tabs together.
@@ -138,7 +138,7 @@ and [credentialed CORS](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides
    Safari and a standalone PWA can have separate cookie stores. Verify a
    second launch after signing in inside the installed app.
 4. Expire an access token. Confirm one refresh and a single retry of the
-   protected request. Revoke the refresh session and verify return to login.
+   protected request. Revoke the refresh session and verify return to the picker.
 5. Simulate a temporary outage. Retry after recovery without signing in again.
    Log out, verify the expired cookie, then reopen and confirm login is required.
 6. Verify untrusted origins and requests missing the web header cannot use

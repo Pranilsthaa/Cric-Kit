@@ -1,6 +1,7 @@
 // The production build prepends the release ID and immutable Expo asset paths.
 const prefix = "dream-team-web-";
 const cacheName = prefix + (self.releaseId || "base-v1");
+const publicPages = new Set(["/", "/quick-match", "/quick-match-new", "/quick-score"]);
 const assets = new Set([
   "/offline.html", "/manifest.webmanifest", "/install.js",
   "/icons/launcher-180.png", "/icons/launcher-192.png", "/icons/launcher-512.png",
@@ -11,8 +12,8 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(cacheName);
     const paths = [...assets];
-    // Only the public, signed-out entry document is safe to store.
-    if (self.releaseId) paths.push("/");
+    // Only cache anonymous HTML. Local match data lives in IndexedDB.
+    if (self.releaseId) paths.push(...publicPages);
     for (let i = 0; i < paths.length; i += 12) {
       await cache.addAll(paths.slice(i, i + 12).map((path) =>
         new Request(path, { credentials: "omit", cache: "reload" })
@@ -40,8 +41,8 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(async () => {
       const cache = await caches.open(cacheName);
-      if (url.pathname === "/" && !url.search) {
-        const shell = await cache.match("/");
+      if (publicPages.has(url.pathname) && (!url.search || url.pathname === "/quick-score")) {
+        const shell = await cache.match(url.pathname);
         if (shell) return shell;
       }
       return (await cache.match("/offline.html")) || Response.error();

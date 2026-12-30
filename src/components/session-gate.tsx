@@ -1,3 +1,4 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -56,6 +57,9 @@ export function SessionGate() {
             </ActionButton>
           </>
         ) : null}
+        <ActionButton variant="secondary" onPress={() => router.dismissTo("/")}>
+          Back to game modes
+        </ActionButton>
       </View>
     </SafeAreaView>
   );

@@ -8,7 +8,7 @@ const files = readdirSync(root, { recursive: true, withFileTypes: true })
   .map((entry) => join(entry.parentPath, entry.name).slice(root.length).replaceAll("\\", "/"))
   .sort();
 const assets = files.filter((path) =>
-  /^\/(?:_expo\/static\/js\/web|assets)\/.+\.(js|ttf|woff2?|png|svg|webp|jpg)$/.test(path)
+  /^\/(?:_expo\/static\/(?:js\/web|css)|assets)\/.+\.(js|css|ttf|woff2?|png|svg|webp|jpg)$/.test(path)
 );
 if (!assets.some((path) => path.endsWith(".js"))) {
   throw new Error("Expected Expo web bundles in the client export");

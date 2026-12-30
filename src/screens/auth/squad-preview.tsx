@@ -11,11 +11,11 @@ import brand from "@/constants/brand.json";
 import { theme } from "@/constants/theme";
 
 const players = [
-  { name: "Nova", number: "07", color: "#3977ED", captain: false },
-  { name: "Blaze", number: "10", color: "#FF883E", captain: true },
-  { name: "Ace", number: "23", color: "#A967E9", captain: false },
-  { name: "Pixel", number: "04", color: "#F1D16F", captain: false },
-  { name: "Scout", number: "18", color: "#77CBD3", captain: false },
+  { name: "Rohit", number: "07", color: "#3977ED", captain: true },
+  { name: "Sandeep", number: "10", color: "#FF883E", captain: false },
+  { name: "Kane", number: "23", color: "#A967E9", captain: false },
+  { name: "Bumrah", number: "04", color: "#F1D16F", captain: false },
+  { name: "Stokes", number: "18", color: "#77CBD3", captain: false },
 ];
 const easeOut = Easing.bezier(0.23, 1, 0.32, 1);
 const entrance = FadeInDown.duration(240).easing(easeOut);
