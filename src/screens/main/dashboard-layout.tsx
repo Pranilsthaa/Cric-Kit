@@ -5,7 +5,7 @@ import { TournamentPicker } from "@/screens/shared/tournament-picker";
 import { router } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { ClipboardList } from "lucide-react-native";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { DashboardTabs } from "./dashboard-tabs";
@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   page: {
     flex: 1,
     width: "100%",
-    maxWidth: theme.size.contentMaxWidth,
+    maxWidth: Platform.OS === "web" ? 820 : theme.size.contentMaxWidth,
     alignSelf: "center",
   },
   header: {
@@ -84,6 +84,7 @@ const styles = StyleSheet.create({
   highlight: { color: colors.accent },
   profile: {
     maxWidth: "48%",
+    flexShrink: 1,
     minHeight: 48,
     flexDirection: "row",
     alignItems: "center",

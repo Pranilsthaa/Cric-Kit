@@ -32,5 +32,5 @@ export function DashboardIcon({
   size?: number;
 }) {
   const Icon = icons[name];
-  return <Icon color={color} size={size} strokeWidth={2} accessible={false} />;
+  return <Icon color={color} size={size} strokeWidth={2} aria-hidden />;
 }

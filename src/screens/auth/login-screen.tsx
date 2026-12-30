@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import {
   Keyboard,
+  Platform,
   Pressable,
   StatusBar,
   StyleSheet,
   Text,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import Animated, { FadeIn, useReducedMotion } from "react-native-reanimated";
@@ -31,6 +33,9 @@ type Mode = "login" | "signup";
 const noticeEntrance = FadeIn.duration(160);
 
 export function LoginScreen() {
+  const { width, fontScale } = useWindowDimensions();
+  const wide = Platform.OS === "web" && width / fontScale >= 820;
+  const compact = Platform.OS === "web" && width < 370;
   const [mode, setMode] = useState<Mode>("login");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const { session } = useAuth();
@@ -156,9 +161,11 @@ export function LoginScreen() {
         keyboardDismissMode="on-drag"
         bottomOffset={100}
       >
-        <View style={styles.page}>
-          <SquadPreview />
-          <View style={styles.main}>
+        <View style={[styles.page, wide && styles.split]}>
+          <View style={wide && styles.preview}>
+            <SquadPreview wide={wide} />
+          </View>
+          <View style={[styles.main, wide && styles.formPanel, compact && styles.compact]}>
             <View style={styles.intro}>
               <Text accessibilityRole="header" style={styles.heading}>
                 Your game.{"\n"}Your league.
@@ -338,6 +345,22 @@ const styles = StyleSheet.create({
   keyboard: { flex: 1 },
   scroll: { flexGrow: 1, alignItems: "center" },
   page: { width: "100%", maxWidth: size.contentMaxWidth, flexGrow: 1 },
+  split: {
+    maxWidth: 1024,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 32,
+    paddingVertical: 36,
+    gap: 36,
+  },
+  preview: { flex: 1, minWidth: 0 },
+  formPanel: {
+    flex: 1,
+    maxWidth: 440,
+    borderRadius: 24,
+    backgroundColor: colors.deep,
+  },
+  compact: { paddingHorizontal: 16, paddingTop: 18 },
   main: {
     paddingHorizontal: space.xl,
     paddingTop: 26,

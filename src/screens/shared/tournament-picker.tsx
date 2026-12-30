@@ -162,7 +162,7 @@ export function TournamentStart({ matches = false }: { matches?: boolean }) {
           </Text>
         </View>
         {showArtwork && (
-          <View accessible={false} pointerEvents="none" style={styles.art}>
+          <View aria-hidden pointerEvents="none" style={styles.art}>
             <View style={styles.backKit}>
               <CricketKit size={83} color="#648CFF" />
             </View>
