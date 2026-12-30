@@ -23,6 +23,11 @@ export default function Document({ children }: PropsWithChildren) {
           html, body { background: #14291E; overscroll-behavior: none }
           #root { height: 100dvh; box-sizing: border-box;
             padding-inline: env(safe-area-inset-left) env(safe-area-inset-right) }
+          /* With a translucent status bar, iOS can exclude its height from
+             Expo's 100% layout. Fill the installed app's full viewport. */
+          @media (display-mode: standalone) {
+            html, body, #root { height: 100vh }
+          }
           input, textarea { font-size: max(16px, 1em) }
         `}</style>
         {headNodes}

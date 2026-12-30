@@ -115,6 +115,13 @@ export function logApiResponse(response: AxiosResponse) {
 export function logApiError(error: unknown) {
   try {
     const config = isAxiosError(error) ? error.config : undefined;
+    // A browser without a session normally gets 401 on startup. Keep the
+    // status in the request trace without opening Expo's error overlay.
+    if (config?.url === '/auth/refresh' && config.headers.get('X-Dream-Team-Client') === 'web' &&
+        isAxiosError(error) && error.response?.status === 401) {
+      logApiResponse(error.response);
+      return;
+    }
     const request = config ? requests.get(config) : undefined;
     const label = `[API #${request?.id ?? '?'}] ${isCancel(error) ? 'CANCELED' : 'ERROR'}`;
     const secrets = request?.secrets ?? requestSecrets(config);

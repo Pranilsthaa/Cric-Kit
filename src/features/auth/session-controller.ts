@@ -16,7 +16,7 @@ export type SessionSnapshot = {
   user: PublicUser | null;
   message: string | null;
 };
-type Session = AuthTokensResponse & { accessExpiresAt: number };
+type Session = { accessToken: string; accessExpiresAt: number; user: PublicUser; credential: StoredCredential | null };
 type AuthApi = ReturnType<typeof createAuthApi>;
 
 export class SessionController {
@@ -31,8 +31,8 @@ export class SessionController {
   }));
   private queue: Promise<unknown> = Promise.resolve();
 
-  // Use the API and storage provided by the app.
-  constructor(private api: AuthApi, private storage: SessionStorage) {}
+  // Only native has a JS-accessible credential store. The browser manages its cookie.
+  constructor(private api: AuthApi, private storage: SessionStorage | null) {}
 
   // Run session changes one at a time so they do not use the same refresh token twice.
   private exclusive<T>(operation: () => Promise<T>): Promise<T> {
@@ -46,7 +46,7 @@ export class SessionController {
     this.epoch++;
     this.session = null;
     try {
-      await this.storage.clear();
+      await this.storage?.clear();
       this.store.setState({ status: 'signed-out', user: null, message });
     } catch {
       this.store.setState({ status: 'restore-error', user: null, message: 'Could not clear the saved sign-in. Please try again.' });
@@ -54,39 +54,54 @@ export class SessionController {
     }
   }
 
-  // Save the new refresh token before marking the user as signed in.
+  // Native must persist the new grant before publishing it. Web receives Set-Cookie.
   private async accept(tokens: AuthTokensResponse) {
-    try {
-      await this.storage.write({ refreshToken: tokens.refreshToken, refreshExpiresAt: tokens.refreshExpiresAt });
-    } catch {
-      await this.api.logout({ refreshToken: tokens.refreshToken }).catch(() => undefined);
-      await this.clear('Could not securely save your sign-in. Please try again.').catch(() => undefined);
-      throw new Error('Could not securely save your sign-in. Please try again.');
+    const { accessToken, expiresIn, user, refreshToken, refreshExpiresAt } = tokens;
+    let credential: StoredCredential | null = null;
+    if (this.storage) {
+      if (!refreshToken || !refreshExpiresAt || !Number.isFinite(Date.parse(refreshExpiresAt))) {
+        throw new Error('Missing or invalid native refresh credential.');
+      }
+      credential = { refreshToken, refreshExpiresAt };
+      try {
+        await this.storage.write(credential);
+      } catch {
+        await this.api.logout(credential).catch(() => undefined);
+        await this.clear('Could not securely save your sign-in. Please try again.').catch(() => undefined);
+        throw new Error('Could not securely save your sign-in. Please try again.');
+      }
     }
     this.version++;
-    this.session = { ...tokens, accessExpiresAt: Date.now() + tokens.expiresIn * 1000 };
-    this.store.setState({ status: 'signed-in', user: tokens.user, message: null });
+    this.session = { accessToken, accessExpiresAt: Date.now() + expiresIn * 1000, user, credential };
+    this.store.setState({ status: 'signed-in', user, message: null });
     return this.session;
   }
 
   // Get fresh tokens and wait for any minimum loading time before updating the app.
-  private async rotate(credential: StoredCredential, ready: Promise<void> = Promise.resolve()) {
-    if (Date.parse(credential.refreshExpiresAt) <= Date.now()) {
+  private async rotate(credential: StoredCredential | null, ready: Promise<void> = Promise.resolve()) {
+    if (credential && Date.parse(credential.refreshExpiresAt) <= Date.now()) {
       await ready;
       await this.clear('Your session expired. Please sign in again.');
       throw new ApiError('Your session expired. Please sign in again.', 401, 'http');
     }
+    let tokens: AuthTokensResponse;
     try {
-      const tokens = await this.api.refresh({ refreshToken: credential.refreshToken });
-      await ready;
-      return await this.accept(tokens);
+      tokens = await this.api.refresh(credential);
     } catch (error) {
       await ready;
-      if (error instanceof ApiError && (error.status === 400 || error.status === 401)) {
-        await this.clear('Your session expired. Please sign in again.');
+      if (error instanceof ApiError && (error.status === 401 || (this.storage && error.status === 400))) {
+        // A fresh browser without a cookie is a normal signed-out visit.
+        await this.clear(!this.storage && !this.session ? null : 'Your session expired. Please sign in again.');
       }
       throw error;
     }
+    await ready;
+    // Another tab may have switched accounts. Never replay a request as a different user.
+    if (this.session && tokens.user.id !== this.session.user.id) {
+      await this.clear('Your account changed. Please sign in again.');
+      throw sessionEnded();
+    }
+    return this.accept(tokens);
   }
 
   // Restore saved sign-in details and keep the loader visible for the requested time.
@@ -97,8 +112,8 @@ export class SessionController {
       ? new Promise<void>(resolve => setTimeout(resolve, minimumDurationMs))
       : Promise.resolve();
     try {
-      const credential = await this.storage.read();
-      if (!credential) {
+      const credential = this.storage ? await this.storage.read() : null;
+      if (this.storage && !credential) {
         await ready;
         this.store.setState({ status: 'signed-out', user: null, message: null });
         return;
@@ -112,8 +127,11 @@ export class SessionController {
     }
   });
 
-  // Remove sign-in details from this device without calling server logout.
-  clearSavedSignIn = () => this.exclusive(() => this.clear());
+  clearSavedSignIn = () => this.exclusive(async () => {
+    // JavaScript cannot delete an HttpOnly cookie, even during restore recovery.
+    if (!this.storage) await this.api.logout(null);
+    await this.clear();
+  });
 
   google = (idToken: string) => this.exclusive(async () => {
     this.epoch++;
@@ -138,7 +156,7 @@ export class SessionController {
     this.epoch++;
     return this.exclusive(async () => {
       try {
-        if (this.session) await this.api.logout({ refreshToken: this.session.refreshToken });
+        if (this.session) await this.api.logout(this.session.credential);
         await this.clear();
       } finally { this.signingOut = false; }
     });
@@ -165,8 +183,9 @@ export class SessionController {
   private loadAuthorization = () => this.exclusive(async (): Promise<AccessGrant> => {
     if (this.signingOut || !this.session) throw sessionEnded();
     const epoch = this.epoch;
-    if (Date.parse(this.session.refreshExpiresAt) <= Date.now() || this.session.accessExpiresAt <= Date.now() + 30_000) {
-      await this.rotate(this.session);
+    const { credential, accessExpiresAt } = this.session;
+    if ((credential && Date.parse(credential.refreshExpiresAt) <= Date.now()) || accessExpiresAt <= Date.now() + 30_000) {
+      await this.rotate(credential);
     }
     if (this.signingOut || !this.session || epoch !== this.epoch) throw sessionEnded();
     return { token: this.session.accessToken, epoch, version: this.version };
@@ -177,7 +196,7 @@ export class SessionController {
     if (this.recovery?.epoch === grant.epoch && this.recovery.version === grant.version) return this.recovery.promise;
     const promise = this.exclusive(async () => {
       if (this.signingOut || !this.session || grant.epoch !== this.epoch) throw sessionEnded();
-      if (grant.version === this.version) await this.rotate(this.session);
+      if (grant.version === this.version) await this.rotate(this.session.credential);
       if (this.signingOut || !this.session || grant.epoch !== this.epoch) throw sessionEnded();
       return { token: this.session.accessToken, epoch: this.epoch, version: this.version };
     });

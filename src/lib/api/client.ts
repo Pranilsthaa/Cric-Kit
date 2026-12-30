@@ -10,15 +10,25 @@ import {
 } from "./authentication";
 import { logApiError, logApiRequest, logApiResponse } from "./logger";
 
+const loopbackHosts = ["localhost", "127.0.0.1", "[::1]"];
+const privateIPv4 = /^(?:10\.\d+|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+$/;
+
 function configuredBaseUrl(): string | undefined {
   const url = process.env.EXPO_PUBLIC_API_URL?.trim();
-  if (url) return url;
-  if (typeof __DEV__ !== "undefined" && __DEV__)
-    return Platform.select({
-      web: "http://127.0.0.1:3001/api",
-      default: "http://10.0.2.2:3001/api",
-    });
-  return undefined;
+  if (typeof __DEV__ === "undefined" || !__DEV__) return url || undefined;
+  if (Platform.OS !== "web") return url || "http://10.0.2.2:3001/api";
+
+  // A phone may need the computer's LAN IP. A local browser needs the
+  // same hostname on both ports for its Strict refresh cookie.
+  const webUrl = url || "http://127.0.0.1:3001/api";
+  if (typeof window === "undefined" || !loopbackHosts.includes(window.location.hostname)) {
+    return webUrl;
+  }
+  if (!webUrl.startsWith("http://") || !URL.canParse(webUrl)) return webUrl;
+  const api = new URL(webUrl);
+  if (!loopbackHosts.includes(api.hostname) && !privateIPv4.test(api.hostname)) return webUrl;
+  api.hostname = window.location.hostname;
+  return api.href;
 }
 
 export function createApiClient(

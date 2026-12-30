@@ -63,6 +63,8 @@ Axios handles requests. TanStack Query is provided at the root layout. The typed
 
 Copy `.env.example` to `.env.local` to configure `EXPO_PUBLIC_API_URL`, including the `/api` suffix. Development defaults to `http://127.0.0.1:3001/api` on web and `http://10.0.2.2:3001/api` on native platforms. Production requires an explicit URL. Reload the app after changing environment variables.
 
+When the development site runs on a loopback host, the browser uses that hostname for HTTP APIs configured with a loopback address or private LAN IP. For example, `http://localhost:8081` calls `http://localhost:3001/api` even if a phone uses `http://192.168.1.34:3001/api`. This keeps the refresh cookie on the same site. Native clients, HTTPS URLs and production builds retain the configured address.
+
 - Web/iOS simulator: `http://localhost:3001/api`.
 - Android emulator: `http://10.0.2.2:3001/api`, or forward localhost using `adb -s <serial> reverse tcp:3001 tcp:3001`.
 - Physical device: use the computer's LAN address with the API listening on that interface, or USB forwarding on Android.
@@ -87,11 +89,13 @@ New users can choose **Continue with Google**. Existing users sign in with their
 
 ## Authentication and native setup
 
-Native refresh credentials are encrypted with Expo SecureStore and scoped to the configured API URL. Access tokens and public profiles stay in memory. Native startup restores a saved session by rotating its refresh credential. Network failure preserves it and offers retry. A revoked or expired session returns to sign-in. Browser credentials remain in memory and are lost on a full page reload. No tokens are written to localStorage or sessionStorage.
+Native refresh credentials are encrypted with Expo SecureStore and scoped to the configured API URL. Access tokens and public profiles stay in memory. Startup restores a saved session by rotating its refresh credential. Network failure preserves it and offers retry. A revoked or expired session returns to sign-in.
+
+Web and installed PWAs use a persistent HttpOnly refresh cookie. Deploy the [backend cookie contract](docs/web-session-backend.md) first. Use a same-site HTTPS API URL and an explicit CORS allowlist if the origins differ. Local web and API servers should use the same hostname. Each page load posts an empty JSON object to `/auth/refresh`. A 401 opens login quietly. No tokens are written to localStorage or sessionStorage.
 
 Metro selects [session-storage.native.ts](src/features/auth/session-storage.native.ts) on Android and iOS and [session-storage.ts](src/features/auth/session-storage.ts) on web. The native adapter checks the stored API URL and refresh expiry format before restoration. The checked-in Android manifest does not explicitly configure SecureStore backup exclusions. Check the merged manifest before relying on backup exclusions.
 
-If remote logout fails, the screen reports the error and allows another attempt. During restoration, “Clear saved sign-in” removes the local credential. It does not claim to revoke an unreachable server session.
+If remote logout fails, the screen reports the error and allows another attempt. During restoration, “Clear saved sign-in” removes the local credential on native. Web calls logout because only the server can clear the HttpOnly cookie.
 
 ## Forms
 
@@ -109,7 +113,7 @@ Passwords, passphrases, tokens, API keys, cookies, authorization values, URL cre
 
 Zustand owns the public session state (`status`, `user`, and `message`) through a vanilla store on each SessionController instance. AuthProvider creates one instance for its subtree and restores the saved session on mount. `useAuth()` reads the session with Zustand's `useStore` and retains the existing `{ controller, session }` interface. A store subscription cancels and removes old queries when the signed-in user changes.
 
-Refresh credentials still use native SecureStore. Access tokens remain private to the controller. Zustand does not persist credentials or replace the serialized refresh/logout logic.
+Access tokens remain private to the controller. Zustand does not persist credentials or replace the serialized refresh/logout logic.
 
 ## Protected API calls
 
@@ -131,7 +135,7 @@ The backend rotates refresh credentials without a documented recovery/grace endp
 
 ## Installable web app
 
-Set EXPO_PUBLIC_API_URL to the HTTPS API base including /api before building.
+Set EXPO_PUBLIC_API_URL to the same-site HTTPS API base including /api before building.
 Run `bun run build:web` and then `bunx expo serve --port 8181` for a local
 production check. Deploy both parts of the Expo server export at the origin
 root over HTTPS. Serve files in dist/client before the route handler. Allow

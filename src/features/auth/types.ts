@@ -24,8 +24,9 @@ export type AuthTokensResponse = {
   tokenType: 'Bearer';
   accessToken: string;
   expiresIn: number;
-  refreshToken: string;
-  refreshExpiresAt: string;
+  // Native responses only. Web refresh credentials stay in an HttpOnly cookie.
+  refreshToken?: string;
+  refreshExpiresAt?: string;
 };
 
 export type ProfileResponse = {
