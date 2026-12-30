@@ -29,6 +29,11 @@
       "versionName": "1.0.5",
       "versionCode": 6,
       "changelog": "Added bulk substitutions and animated player swaps, improved squad performance, and made app update checks more reliable."
+    },
+    {
+      "versionName": "1.1.0",
+      "versionCode": 7,
+      "changelog": "Dream Team is now Cric Kit.\n\n- Score a Quick Match online or offline without signing in. Every ball saves on your device so you can resume later or revisit finished scorecards.\n- Play with uneven teams, set the number of balls per over and choose whether the last batter can play alone or a bowler can bowl consecutive overs.\n- Choose Fantasy or Quick Match when you open the app. League owners, admins and scorers can also choose Manage Matches or tap Manage from Fantasy.\n- Install Cric Kit from your browser. The web app now fits more screen sizes and scrolls smoothly through the transfer player list."
     }
   ]
 }
